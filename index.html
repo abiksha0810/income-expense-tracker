@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="A simple personal finance dashboard for tracking income and expenses.">
+  <title>Ledgerly — Personal finance dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Ledgerly home">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <span>ledgerly<span class="brand-period">.</span></span>
+      </a>
+      <nav class="topbar-actions" aria-label="Dashboard actions">
+        <span class="today-label" id="today-label"></span>
+        <button class="button button-quiet" id="theme-toggle" type="button" aria-label="Switch to dark mode">
+          <span aria-hidden="true" id="theme-icon">☾</span>
+          <span id="theme-label">Dark mode</span>
+        </button>
+        <button class="button button-outline" id="export-button" type="button">
+          <span aria-hidden="true">↓</span> Export CSV
+        </button>
+      </nav>
+    </header>
+
+    <main class="dashboard">
+      <section class="welcome-row" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">YOUR MONEY, IN FOCUS</p>
+          <h1 id="page-title">Good things happen when you <span>keep track.</span></h1>
+          <p class="welcome-copy">A clearer picture of your finances starts here.</p>
+        </div>
+        <div class="date-chip"><span class="date-dot" aria-hidden="true"></span> Your personal overview</div>
+      </section>
+
+      <section class="summary-grid" aria-label="Financial summary">
+        <article class="summary-card income-card">
+          <div class="summary-top"><span class="summary-title">Total income</span><span class="summary-icon" aria-hidden="true">↗</span></div>
+          <p class="summary-value" id="total-income">₹0.00</p>
+          <p class="summary-caption">Money coming in</p>
+        </article>
+        <article class="summary-card expense-card">
+          <div class="summary-top"><span class="summary-title">Total expenses</span><span class="summary-icon" aria-hidden="true">↘</span></div>
+          <p class="summary-value" id="total-expenses">₹0.00</p>
+          <p class="summary-caption">Money going out</p>
+        </article>
+        <article class="summary-card balance-card">
+          <div class="summary-top"><span class="summary-title">Current balance</span><span class="summary-icon" aria-hidden="true">◎</span></div>
+          <p class="summary-value" id="current-balance">₹0.00</p>
+          <p class="summary-caption">Income minus expenses</p>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <section class="panel form-panel" aria-labelledby="form-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">MAKE A NOTE</p>
+              <h2 id="form-title">Add a transaction</h2>
+            </div>
+            <span class="heading-mark" aria-hidden="true">＋</span>
+          </div>
+          <form id="transaction-form" novalidate>
+            <div class="field">
+              <label for="description">Description</label>
+              <input id="description" name="description" type="text" maxlength="80" placeholder="e.g. Monthly paycheck" required>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="amount">Amount</label>
+                <div class="input-with-prefix"><span aria-hidden="true">₹</span><input id="amount" name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></div>
+              </div>
+              <div class="field">
+                <label for="type">Transaction type</label>
+                <select id="type" name="type" required>
+                  <option value="income">Income</option>
+                  <option value="expense">Expense</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="category">Category</label>
+                <select id="category" name="category" required>
+                  <option value="" disabled selected>Select category</option>
+                  <option>Salary</option>
+                  <option>Freelance</option>
+                  <option>Food</option>
+                  <option>Transport</option>
+                  <option>Housing</option>
+                  <option>Utilities</option>
+                  <option>Shopping</option>
+                  <option>Health</option>
+                  <option>Education</option>
+                  <option>Entertainment</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="date">Date</label>
+                <input id="date" name="date" type="date" required>
+              </div>
+            </div>
+            <p class="form-error" id="form-error" role="alert" aria-live="polite"></p>
+            <button class="button button-primary submit-button" type="submit"><span aria-hidden="true">＋</span> Add transaction</button>
+          </form>
+        </section>
+
+        <section class="panel history-panel" aria-labelledby="history-title">
+          <div class="panel-heading history-heading">
+            <div>
+              <p class="eyebrow">THE BIG PICTURE</p>
+              <h2 id="history-title">Transaction history</h2>
+            </div>
+            <label class="filter-label" for="type-filter">
+              <span class="visually-hidden">Filter transactions by type</span>
+              <select id="type-filter">
+                <option value="all">All activity</option>
+                <option value="income">Income</option>
+                <option value="expense">Expenses</option>
+              </select>
+            </label>
+          </div>
+          <div class="transaction-list" id="transaction-list" aria-live="polite"></div>
+        </section>
+
+        <section class="panel category-panel" aria-labelledby="category-title">
+          <div class="panel-heading compact-heading">
+            <div>
+              <p class="eyebrow">SPENDING SNAPSHOT</p>
+              <h2 id="category-title">Expenses by category</h2>
+            </div>
+            <span class="heading-mark category-mark" aria-hidden="true">◷</span>
+          </div>
+          <div id="category-summary" class="category-summary"></div>
+        </section>
+      </section>
+      <footer class="footer"><span>Small steps make a big difference.</span><span>Made for mindful money habits <span class="footer-heart" aria-hidden="true">♥</span></span></footer>
+    </main>
+  </div>
+</body>
+</html>
